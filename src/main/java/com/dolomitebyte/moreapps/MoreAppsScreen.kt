@@ -162,10 +162,10 @@ private fun MoreAppsScreenPreview() {
     }
 }
 
-@Preview(name = "More apps from TookAction", showBackground = true, widthDp = 390, heightDp = 760)
+@Preview(name = "More apps content", showBackground = true, widthDp = 390, heightDp = 760)
 @Composable
 private fun MoreAppsContentPreview() {
     MaterialTheme {
-        MoreAppsContent(hostPackageName = DolomiteApp.TOOKACTION.packageName, onOpenApp = {})
+        MoreAppsContent(hostPackageName = DolomiteApp.FILECO.packageName, onOpenApp = {})
     }
 }

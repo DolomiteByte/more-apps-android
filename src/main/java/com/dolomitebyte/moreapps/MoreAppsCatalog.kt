@@ -18,13 +18,6 @@ enum class DolomiteApp(
         R.drawable.more_apps_pubdash,
         true,
     ),
-    TOOKACTION(
-        "com.dolomitebyte.tookaction",
-        R.string.more_apps_tookaction_name,
-        R.string.more_apps_tookaction_summary,
-        R.drawable.more_apps_tookaction,
-        false,
-    ),
     FILECO(
         "com.dolomitebyte.fileco",
         R.string.more_apps_fileco_name,

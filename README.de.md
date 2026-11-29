@@ -4,7 +4,7 @@
 
 Eine gemeinsame Jetpack-Compose-Material-3-Seite, auf der Nutzer weitere Android-Apps von DolomiteByte entdecken. Katalog, Texte, Icons und die Weiterleitung zu Google Play liegen in diesem Repository. Jede Host-App bestimmt selbst den Menüort und liefert ihr eigenes Theme.
 
-Die Bibliothek wird als **Quellcode-Modul** in Pubdash, TookAction, Fileco, Everscan und TheraBuddy eingebunden. Ein Maven-Artefakt wird derzeit nicht veröffentlicht.
+Die Bibliothek wird als **Quellcode-Modul** in Pubdash, Fileco, Everscan und TheraBuddy eingebunden. Ein Maven-Artefakt wird derzeit nicht veröffentlicht.
 
 | Dunkles Theme · TheraBuddy | Helles Theme · Pubdash |
 | :---: | :---: |
@@ -13,7 +13,7 @@ Die Bibliothek wird als **Quellcode-Modul** in Pubdash, TookAction, Fileco, Ever
 ## Funktionsumfang
 
 - Ein fester Katalog eigener Apps. Die gerade verwendete App bleibt ausgeblendet, auch bei Varianten mit einem Zusatz wie `.debug` in der Application-ID.
-- Angezeigt werden nur Einträge mit `publishedOnPlay = true`. TookAction ist im Katalog enthalten, erscheint derzeit aber nicht in den anderen Apps.
+- Angezeigt werden nur Einträge mit `publishedOnPlay = true`.
 - Ein Google-Play-Eintrag wird **erst nach einem Tipp** geöffnet. Die Bibliothek versucht zuerst die Play-Store-App und nutzt sonst eine App für den HTTPS-Link, etwa den Browser.
 - Das Material-3-Theme kommt von der Host-App. Texte liegen auf Englisch und Deutsch vor; für andere Sprachen gelten die englischen Standardressourcen.
 - Katalog und Icons liegen lokal. Die Bibliothek fordert keine Berechtigungen an, lädt keinen Katalog nach, erfasst keine Klicks und installiert keine Apps.
@@ -31,7 +31,7 @@ Navigation und Theme bleiben in der Verantwortung der Host-App. Die genannten Pl
 
 ## In eine Android-App einbinden
 
-Die fünf DolomiteByte-Apps binden einen geprüften Commit dieses Repositories als Git-Submodul unter `shared/more-apps` ein.
+Die DolomiteByte-Apps binden einen geprüften Commit dieses Repositories als Git-Submodul unter `shared/more-apps` ein.
 
 ### 1. Submodul hinzufügen oder auschecken
 
@@ -97,7 +97,6 @@ Wenn die Host-App Top-App-Bar und Zurück-Navigation selbst bereitstellt, verwen
 | Host-App | Einstieg | Ansicht |
 | --- | --- | --- |
 | Pubdash | Seitenmenü unter Einstellungen | `MoreAppsScreen` |
-| TookAction | Seitenmenü unter Einstellungen | `MoreAppsContent` im vorhandenen Scaffold |
 | Fileco | Einstellungen | `MoreAppsScreen` |
 | Everscan | Seitenmenü unter Einstellungen | `MoreAppsScreen` |
 | TheraBuddy | Seitenmenü unter Einstellungen | `MoreAppsScreen` |
@@ -119,7 +118,6 @@ Der optionale Callback `onOpenApp` ersetzt das standardmäßige Öffnen des Stor
 | App | Application-ID | In anderen Apps sichtbar |
 | --- | --- | --- |
 | Pubdash | `com.dolomitebyte.pubdash` | Ja |
-| TookAction | `com.dolomitebyte.tookaction` | Nein — `publishedOnPlay = false` |
 | Fileco | `com.dolomitebyte.fileco` | Ja |
 | Everscan | `com.dolomitebyte.everscan` | Ja |
 | TheraBuddy | `com.dolomitebyte.therabuddy` | Ja |
@@ -151,7 +149,7 @@ Unter Windows:
 .\gradlew.bat testDebugUnitTest assembleDebug
 ```
 
-Die Unit-Tests prüfen das Ausblenden der Host-App, Debug-Application-IDs und nicht veröffentlichte Einträge. Die Compose-Datei enthält Vorschauen für die vollständige Seite und den reinen Inhalt; Host-Apps sollten den Menüeinstieg zusätzlich mit ihrem eigenen Theme prüfen.
+Die Unit-Tests prüfen das Ausblenden der Host-App und Debug-Application-IDs. Die Compose-Datei enthält Vorschauen für die vollständige Seite und den reinen Inhalt; Host-Apps sollten den Menüeinstieg zusätzlich mit ihrem eigenen Theme prüfen.
 
 ## Lizenzierung
 
