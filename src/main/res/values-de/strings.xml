@@ -5,8 +5,6 @@
     <string name="more_apps_back">Zurück</string>
     <string name="more_apps_pubdash_name">Pubdash</string>
     <string name="more_apps_pubdash_summary">Einnahmen und Werbeausgaben im Blick.</string>
-    <string name="more_apps_tookaction_name">TookAction</string>
-    <string name="more_apps_tookaction_summary">Aufgaben, Erinnerungen und Gewohnheiten planen.</string>
     <string name="more_apps_fileco_name">Fileco</string>
     <string name="more_apps_fileco_summary">Dateien privat auf deinem Gerät umwandeln.</string>
     <string name="more_apps_everscan_name">Everscan</string>

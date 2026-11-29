@@ -4,7 +4,7 @@
 
 A shared Jetpack Compose Material 3 destination for discovering other DolomiteByte Android apps. The catalogue, copy, icons, and Google Play navigation live in this repository; each host app decides where the entry point belongs and supplies its own theme.
 
-This is a **source module** used by Pubdash, TookAction, Fileco, Everscan, and TheraBuddy. It is not published as a Maven artifact.
+This is a **source module** used by Pubdash, Fileco, Everscan, and TheraBuddy. It is not published as a Maven artifact.
 
 | Dark theme · TheraBuddy | Light theme · Pubdash |
 | :---: | :---: |
@@ -13,7 +13,7 @@ This is a **source module** used by Pubdash, TookAction, Fileco, Everscan, and T
 ## What the library does
 
 - Shows an explicit, first-party catalogue of DolomiteByte apps. It excludes the current host, including application IDs with suffixes such as `.debug`.
-- Shows only entries marked `publishedOnPlay`. TookAction is present in the catalogue but currently hidden from other hosts.
+- Shows only entries marked `publishedOnPlay`.
 - Opens an app's HTTPS Google Play listing **only after a tap**. It tries the Play Store first and falls back to another app that handles the URL, such as a browser.
 - Uses the host's `MaterialTheme` and includes English and German strings. Other locales use Android's default English resources.
 - Bundles its catalogue and icons locally. It does not request permissions, fetch a remote catalogue, track taps, or install apps.
@@ -31,7 +31,7 @@ The consuming app owns its navigation and Material 3 theme. The versions above d
 
 ## Integrate into an Android app
 
-The five DolomiteByte hosts pin a reviewed commit of this repository as a Git submodule at `shared/more-apps`.
+The DolomiteByte hosts pin a reviewed commit of this repository as a Git submodule at `shared/more-apps`.
 
 ### 1. Add or check out the submodule
 
@@ -97,7 +97,6 @@ Use `MoreAppsContent` when the host already provides a toolbar and back navigati
 | Host | Entry point | Destination |
 | --- | --- | --- |
 | Pubdash | Side drawer, below Settings | `MoreAppsScreen` |
-| TookAction | Side drawer, below Settings | `MoreAppsContent` inside its existing scaffold |
 | Fileco | Settings | `MoreAppsScreen` |
 | Everscan | Side drawer, below Settings | `MoreAppsScreen` |
 | TheraBuddy | Side drawer, below Settings | `MoreAppsScreen` |
@@ -119,7 +118,6 @@ Use `MoreAppsContent` when the host already provides a toolbar and back navigati
 | App | Application ID | Shown in other hosts |
 | --- | --- | --- |
 | Pubdash | `com.dolomitebyte.pubdash` | Yes |
-| TookAction | `com.dolomitebyte.tookaction` | No — `publishedOnPlay = false` |
 | Fileco | `com.dolomitebyte.fileco` | Yes |
 | Everscan | `com.dolomitebyte.everscan` | Yes |
 | TheraBuddy | `com.dolomitebyte.therabuddy` | Yes |
@@ -151,7 +149,7 @@ On Windows:
 .\gradlew.bat testDebugUnitTest assembleDebug
 ```
 
-The unit tests cover host exclusion, debug application IDs, and unpublished entries. The Compose file includes preview-safe examples for a full screen and content-only layout. Host apps should also preview their own navigation placement under their own themes.
+The unit tests cover host exclusion and debug application IDs. The Compose file includes preview-safe examples for a full screen and content-only layout. Host apps should also preview their own navigation placement under their own themes.
 
 ## Repository layout
 
