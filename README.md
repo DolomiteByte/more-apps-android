@@ -15,8 +15,9 @@ This is a **source module** used by Pubdash, Fileco, Everscan, and TheraBuddy. I
 - Shows an explicit, first-party catalogue of DolomiteByte apps. It excludes the current host, including application IDs with suffixes such as `.debug`.
 - Shows only entries marked `publishedOnPlay`.
 - Opens an app's HTTPS Google Play listing **only after a tap**. It tries the Play Store first and falls back to another app that handles the URL, such as a browser.
+- Adds a Play install referrer on that listing URL: `utm_source=more-apps-<host>&utm_medium=crosspromo&utm_campaign=appmkt-2026q4`. The referrer value is URL-encoded once (`=` as `%3D`, `&` as `%26`). `<host>` comes from the opening app's package name: `therabuddy`, `everscan`, `fileco`, `pubdash`, or a sanitized package suffix. A build suffix such as `.debug` keeps the known host slug.
 - Uses the host's `MaterialTheme` and includes English and German strings. Other locales use Android's default English resources.
-- Bundles its catalogue and icons locally. It does not request permissions, fetch a remote catalogue, track taps, or install apps.
+- Bundles its catalogue and icons locally. It requests no permissions, fetches no remote catalogue, and installs nothing. Install attribution is the referrer on the Play URL; the library sends no analytics of its own.
 
 ## Requirements
 
@@ -108,8 +109,11 @@ Use `MoreAppsContent` when the host already provides a toolbar and back navigati
 | `MoreAppsScreen(hostPackageName, onBack, modifier, onOpenApp)` | Complete Material 3 destination with its own top app bar. |
 | `MoreAppsContent(hostPackageName, modifier, onOpenApp)` | Catalogue content for a host-owned scaffold. |
 | `moreAppsFor(hostPackageName)` | Returns published entries, excluding the host app and its build variants. |
-| `openGooglePlayListing(context, app)` | Sends a user-initiated `ACTION_VIEW` intent to the Play Store, then an HTTPS fallback. |
+| `openGooglePlayListing(context, app, utmSource, utmMedium, utmCampaign)` | Sends a user-initiated `ACTION_VIEW` intent to the Play Store, then an HTTPS fallback. The URL includes the cross-promo referrer. |
+| `googlePlayListingUrl(targetPackageName, hostPackageName, utmSource, utmMedium, utmCampaign)` | Builds that Play listing URL, including the single-encoded `referrer`. |
 | `DolomiteApp` | The allowlisted package IDs, localized resources, icons, and publication flags. |
+
+`utmSource`, `utmMedium`, and `utmCampaign` are optional. When `utmSource` is omitted, the host slug is derived from `context.packageName` and the source is `more-apps-<host>`. Pass a slug such as `therabuddy` to override that host. `utmMedium` defaults to `crosspromo` and `utmCampaign` defaults to `appmkt-2026q4`. Existing `openGooglePlayListing(context, app)` calls stay valid.
 
 `onOpenApp` is optional. When supplied, it replaces the default store-opening action; the host can use it for custom navigation or error handling. `openGooglePlayListing` returns `true` when an activity accepted the intent, **not** when the listing loaded or an installation completed.
 
@@ -149,7 +153,7 @@ On Windows:
 .\gradlew.bat testDebugUnitTest assembleDebug
 ```
 
-The unit tests cover host exclusion and debug application IDs. The Compose file includes preview-safe examples for a full screen and content-only layout. Host apps should also preview their own navigation placement under their own themes.
+The unit tests cover host exclusion, debug application IDs, and the single-encoded Play referrer for each host app. The Compose file includes preview-safe examples for a full screen and content-only layout. Host apps should also preview their own navigation placement under their own themes.
 
 ## Repository layout
 
@@ -157,12 +161,12 @@ The unit tests cover host exclusion and debug application IDs. The Compose file 
 src/main/java/com/dolomitebyte/moreapps/
   MoreAppsCatalog.kt       Allowlist and host filtering
   MoreAppsScreen.kt        Material 3 UI and previews
-  GooglePlayLinks.kt       Play Store intent and HTTPS fallback
+  GooglePlayLinks.kt       Play Store intent, install referrer, and HTTPS fallback
 src/main/res/
   drawable-nodpi/          First-party app icons
   values/                  English strings
   values-de/               German strings
-src/test/                  Catalogue unit tests
+src/test/                  Catalogue and Play URL unit tests
 docs/images/               Emulator screenshots used above
 ```
 
