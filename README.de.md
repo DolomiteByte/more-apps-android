@@ -15,8 +15,9 @@ Die Bibliothek wird als **Quellcode-Modul** in Pubdash, Fileco, Everscan und The
 - Ein fester Katalog eigener Apps. Die gerade verwendete App bleibt ausgeblendet, auch bei Varianten mit einem Zusatz wie `.debug` in der Application-ID.
 - Angezeigt werden nur Einträge mit `publishedOnPlay = true`.
 - Ein Google-Play-Eintrag wird **erst nach einem Tipp** geöffnet. Die Bibliothek versucht zuerst die Play-Store-App und nutzt sonst eine App für den HTTPS-Link, etwa den Browser.
+- Die Play-URL enthält einen Install-Referrer: `utm_source=more-apps-<host>&utm_medium=crosspromo&utm_campaign=appmkt-2026q4`. Der Wert wird einmal URL-kodiert (`=` als `%3D`, `&` als `%26`). `<host>` kommt aus dem Paketnamen der öffnenden App: `therabuddy`, `everscan`, `fileco`, `pubdash` oder ein bereinigtes Paketsuffix. Ein Zusatz wie `.debug` behält den bekannten Kurznamen.
 - Das Material-3-Theme kommt von der Host-App. Texte liegen auf Englisch und Deutsch vor; für andere Sprachen gelten die englischen Standardressourcen.
-- Katalog und Icons liegen lokal. Die Bibliothek fordert keine Berechtigungen an, lädt keinen Katalog nach, erfasst keine Klicks und installiert keine Apps.
+- Katalog und Icons liegen lokal. Die Bibliothek fordert keine Berechtigungen an, lädt keinen Katalog nach und installiert keine Apps. Die Zuordnung der Installation übernimmt der Referrer in der Play-URL; eigene Analysen sendet die Bibliothek nicht.
 
 ## Voraussetzungen
 
@@ -108,8 +109,11 @@ Wenn die Host-App Top-App-Bar und Zurück-Navigation selbst bereitstellt, verwen
 | `MoreAppsScreen(hostPackageName, onBack, modifier, onOpenApp)` | Vollständige Material-3-Seite mit Top-App-Bar. |
 | `MoreAppsContent(hostPackageName, modifier, onOpenApp)` | Kataloginhalt für ein vorhandenes Scaffold. |
 | `moreAppsFor(hostPackageName)` | Sichtbare Einträge ohne die Host-App und deren Varianten. |
-| `openGooglePlayListing(context, app)` | `ACTION_VIEW` für die Play-Store-App mit HTTPS-Fallback. |
+| `openGooglePlayListing(context, app, utmSource, utmMedium, utmCampaign)` | `ACTION_VIEW` für die Play-Store-App mit HTTPS-Fallback und Cross-Promo-Referrer. |
+| `googlePlayListingUrl(targetPackageName, hostPackageName, utmSource, utmMedium, utmCampaign)` | Erzeugt diese Play-URL samt einmal kodiertem `referrer`. |
 | `DolomiteApp` | Freigegebene Paketnamen, Texte, Icons und Veröffentlichungsflags. |
+
+`utmSource`, `utmMedium` und `utmCampaign` sind optional. Ohne `utmSource` wird der Kurzname aus `context.packageName` abgeleitet; die Quelle lautet `more-apps-<host>`. Ein Kurzname wie `therabuddy` ersetzt diese Ableitung. `utmMedium` ist standardmäßig `crosspromo`, `utmCampaign` ist `appmkt-2026q4`. Bestehende Aufrufe `openGooglePlayListing(context, app)` bleiben gültig.
 
 Der optionale Callback `onOpenApp` ersetzt das standardmäßige Öffnen des Stores. Die Host-App kann damit eigene Fehlerbehandlung ergänzen. `openGooglePlayListing` liefert `true`, wenn eine App den Intent angenommen hat; das bestätigt weder das Laden des Eintrags noch eine Installation.
 
@@ -149,7 +153,7 @@ Unter Windows:
 .\gradlew.bat testDebugUnitTest assembleDebug
 ```
 
-Die Unit-Tests prüfen das Ausblenden der Host-App und Debug-Application-IDs. Die Compose-Datei enthält Vorschauen für die vollständige Seite und den reinen Inhalt; Host-Apps sollten den Menüeinstieg zusätzlich mit ihrem eigenen Theme prüfen.
+Die Unit-Tests prüfen das Ausblenden der Host-App, Debug-Application-IDs und den einmal kodierten Play-Referrer je Host-App. Die Compose-Datei enthält Vorschauen für die vollständige Seite und den reinen Inhalt; Host-Apps sollten den Menüeinstieg zusätzlich mit ihrem eigenen Theme prüfen.
 
 ## Lizenzierung
 
