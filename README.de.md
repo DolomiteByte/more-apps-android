@@ -2,20 +2,21 @@
 
 [English](README.md) · Deutsch
 
-Eine gemeinsame Jetpack-Compose-Material-3-Seite, auf der Nutzer weitere Android-Apps von DolomiteByte entdecken. Katalog, Texte, Icons und die Weiterleitung zu Google Play liegen in diesem Repository. Jede Host-App bestimmt selbst den Menüort und liefert ihr eigenes Theme.
+Eine gemeinsame Jetpack-Compose-Material-3-Seite, auf der Nutzer weitere Android-Apps von DolomiteByte entdecken. Katalog, Texte, Icons und die Weiterleitung zu Google Play liegen in diesem Repository. Jede Host-App liefert ihr eigenes Theme. Die Seite folgt **Alpine v2-alpha**: eine flache Top-App-Bar, eine Liste mit Haarlinien und die Farben aus dem `MaterialTheme` der Host-App, damit dunkle und helle Alpine-Themes zur Host-App passen.
 
 Die Bibliothek wird als **Quellcode-Modul** in Pubdash, Fileco, Everscan und TheraBuddy eingebunden. Ein Maven-Artefakt wird derzeit nicht veröffentlicht.
 
-| Dunkles Theme · TheraBuddy | Helles Theme · Pubdash |
+| Dunkles Alpine Theme | Helles Alpine Theme |
 | :---: | :---: |
-| <img src="docs/images/therabuddy-dark.png" alt="Weitere Apps in TheraBuddy mit dunklem Theme" width="260"> | <img src="docs/images/pubdash-light.png" alt="Weitere Apps in Pubdash mit hellem Theme" width="260"> |
+| <img src="docs/images/more-apps-dark.png" alt="Weitere Apps im dunklen Alpine v2-alpha Theme" width="260"> | <img src="docs/images/more-apps-light.png" alt="Weitere Apps im hellen Alpine v2-alpha Theme" width="260"> |
 
 ## Funktionsumfang
 
 - Ein fester Katalog eigener Apps. Die gerade verwendete App bleibt ausgeblendet, auch bei Varianten mit einem Zusatz wie `.debug` in der Application-ID.
 - Angezeigt werden nur Einträge mit `publishedOnPlay = true`.
 - Ein Google-Play-Eintrag wird **erst nach einem Tipp** geöffnet. Die Bibliothek versucht zuerst die Play-Store-App und nutzt sonst eine App für den HTTPS-Link, etwa den Browser.
-- Das Material-3-Theme kommt von der Host-App. Texte liegen auf Englisch und Deutsch vor; für andere Sprachen gelten die englischen Standardressourcen.
+- Das Material-3-Theme kommt von der Host-App, einschließlich der Alpine-v2-alpha-Zuordnung für Dunkel und Hell. Texte liegen auf Englisch und Deutsch vor; für andere Sprachen gelten die englischen Standardressourcen.
+- Die Seite zeigt eine flache Top-App-Bar mit 1 dp Haarlinie, einen Einleitungssatz und eine volle Liste mit Haarlinien zwischen den App-Zeilen.
 - Katalog und Icons liegen lokal. Die Bibliothek fordert keine Berechtigungen an, lädt keinen Katalog nach, erfasst keine Klicks und installiert keine Apps.
 
 ## Voraussetzungen
@@ -92,21 +93,23 @@ fun MoreAppsDestination(onBack: () -> Unit) {
 
 `AppTheme` steht hier für das Material-3-Theme der Host-App. Übergib die **Application-ID zur Laufzeit** (`context.packageName` oder `BuildConfig.APPLICATION_ID`), damit auch Debug- und QA-Varianten ihre eigene App ausblenden.
 
-Wenn die Host-App Top-App-Bar und Zurück-Navigation selbst bereitstellt, verwende `MoreAppsContent`. Der Menüeintrag **Weitere Apps** steht im Seitenmenü unter Einstellungen oder, ohne Seitenmenü, in den Einstellungen. Sein lokalisierter Text ist `com.dolomitebyte.moreapps.R.string.more_apps_title`.
+Wenn die Host-App Top-App-Bar und Zurück-Navigation selbst bereitstellt, verwende `MoreAppsContent`. Der Eintrag **Weitere Apps** steht im Fuß des Seitenmenüs und in den Einstellungen. Apps ohne Seitenmenü ergänzen die Zeile in den Einstellungen. Der lokalisierte Text ist `com.dolomitebyte.moreapps.R.string.more_apps_title`. `MoreAppsFooterAction` und `MoreAppsSettingsRow` sind optionale gemeinsame Zeilen für diese beiden Orte.
 
 | Host-App | Einstieg | Ansicht |
 | --- | --- | --- |
-| Pubdash | Seitenmenü unter Einstellungen | `MoreAppsScreen` |
-| Fileco | Einstellungen | `MoreAppsScreen` |
-| Everscan | Seitenmenü unter Einstellungen | `MoreAppsScreen` |
-| TheraBuddy | Seitenmenü unter Einstellungen | `MoreAppsScreen` |
+| Pubdash | Fuß des Seitenmenüs und Einstellungen | `MoreAppsScreen` |
+| Fileco | Fuß des Seitenmenüs und Einstellungen | `MoreAppsScreen` |
+| Everscan | Fuß des Seitenmenüs und Einstellungen | `MoreAppsScreen` |
+| TheraBuddy | Fuß des Seitenmenüs und Einstellungen | `MoreAppsScreen` |
 
 ## API
 
 | API | Zweck |
 | --- | --- |
-| `MoreAppsScreen(hostPackageName, onBack, modifier, onOpenApp)` | Vollständige Material-3-Seite mit Top-App-Bar. |
+| `MoreAppsScreen(hostPackageName, onBack, modifier, onOpenApp)` | Vollständige Alpine-v2-alpha-Seite mit flacher Top-App-Bar. |
 | `MoreAppsContent(hostPackageName, modifier, onOpenApp)` | Kataloginhalt für ein vorhandenes Scaffold. |
+| `MoreAppsSettingsRow(onClick, modifier)` | Optionale Einstellungszeile, die die Seite öffnet. |
+| `MoreAppsFooterAction(onClick, modifier)` | Optionale Aktion im Fuß des Seitenmenüs, die die Seite öffnet. |
 | `moreAppsFor(hostPackageName)` | Sichtbare Einträge ohne die Host-App und deren Varianten. |
 | `openGooglePlayListing(context, app)` | `ACTION_VIEW` für die Play-Store-App mit HTTPS-Fallback. |
 | `DolomiteApp` | Freigegebene Paketnamen, Texte, Icons und Veröffentlichungsflags. |
@@ -149,7 +152,7 @@ Unter Windows:
 .\gradlew.bat testDebugUnitTest assembleDebug
 ```
 
-Die Unit-Tests prüfen das Ausblenden der Host-App und Debug-Application-IDs. Die Compose-Datei enthält Vorschauen für die vollständige Seite und den reinen Inhalt; Host-Apps sollten den Menüeinstieg zusätzlich mit ihrem eigenen Theme prüfen.
+Die Unit-Tests prüfen das Ausblenden der Host-App und Debug-Application-IDs. Screenshot-Tests rendern die Alpine-v2-alpha-Seite im dunklen und hellen Theme. Die Compose-Datei enthält Vorschauen für die vollständige Seite, den reinen Inhalt, die Einstellungszeile und die Aktion im Fuß des Seitenmenüs. Host-Apps sollten den Menüeinstieg zusätzlich mit ihrem eigenen Theme prüfen.
 
 ## Lizenzierung
 

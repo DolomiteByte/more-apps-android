@@ -2,20 +2,21 @@
 
 [Deutsch](README.de.md) · English
 
-A shared Jetpack Compose Material 3 destination for discovering other DolomiteByte Android apps. The catalogue, copy, icons, and Google Play navigation live in this repository; each host app decides where the entry point belongs and supplies its own theme.
+A shared Jetpack Compose Material 3 destination for discovering other DolomiteByte Android apps. The catalogue, copy, icons, and Google Play navigation live in this repository; each host app supplies its own theme. The screen follows **Alpine v2-alpha**: a flat top bar, a hairline list, and host `MaterialTheme` colors so dark and light Alpine themes match the host apps.
 
 This is a **source module** used by Pubdash, Fileco, Everscan, and TheraBuddy. It is not published as a Maven artifact.
 
-| Dark theme · TheraBuddy | Light theme · Pubdash |
+| Dark Alpine theme | Light Alpine theme |
 | :---: | :---: |
-| <img src="docs/images/therabuddy-dark.png" alt="More apps screen in TheraBuddy's dark theme" width="260"> | <img src="docs/images/pubdash-light.png" alt="More apps screen in Pubdash's light theme" width="260"> |
+| <img src="docs/images/more-apps-dark.png" alt="More apps screen in the dark Alpine v2-alpha theme" width="260"> | <img src="docs/images/more-apps-light.png" alt="More apps screen in the light Alpine v2-alpha theme" width="260"> |
 
 ## What the library does
 
 - Shows an explicit, first-party catalogue of DolomiteByte apps. It excludes the current host, including application IDs with suffixes such as `.debug`.
 - Shows only entries marked `publishedOnPlay`.
 - Opens an app's HTTPS Google Play listing **only after a tap**. It tries the Play Store first and falls back to another app that handles the URL, such as a browser.
-- Uses the host's `MaterialTheme` and includes English and German strings. Other locales use Android's default English resources.
+- Uses the host's `MaterialTheme` (including Alpine v2-alpha dark and light mappings) and includes English and German strings. Other locales use Android's default English resources.
+- Draws a flat top bar with a 1 dp hairline, an intro line, and a full width hairline list of app rows.
 - Bundles its catalogue and icons locally. It does not request permissions, fetch a remote catalogue, track taps, or install apps.
 
 ## Requirements
@@ -92,21 +93,23 @@ fun MoreAppsDestination(onBack: () -> Unit) {
 
 `AppTheme` stands for the host's own Material 3 theme. Pass the **runtime application ID** (`context.packageName` or `BuildConfig.APPLICATION_ID`) so debug and QA variants also exclude their own app.
 
-Use `MoreAppsContent` when the host already provides a toolbar and back navigation. Add a labeled **More apps** item below Settings in a side drawer, or inside Settings when the app has no drawer. The localized label is `com.dolomitebyte.moreapps.R.string.more_apps_title`.
+Use `MoreAppsContent` when the host already provides a toolbar and back navigation. Place a labeled **More apps** entry in the side drawer footer and in Settings. Hosts without a drawer still add the Settings row. The localized label is `com.dolomitebyte.moreapps.R.string.more_apps_title`. `MoreAppsFooterAction` and `MoreAppsSettingsRow` are optional shared rows for those two placements.
 
 | Host | Entry point | Destination |
 | --- | --- | --- |
-| Pubdash | Side drawer, below Settings | `MoreAppsScreen` |
-| Fileco | Settings | `MoreAppsScreen` |
-| Everscan | Side drawer, below Settings | `MoreAppsScreen` |
-| TheraBuddy | Side drawer, below Settings | `MoreAppsScreen` |
+| Pubdash | Side drawer footer and Settings | `MoreAppsScreen` |
+| Fileco | Side drawer footer and Settings | `MoreAppsScreen` |
+| Everscan | Side drawer footer and Settings | `MoreAppsScreen` |
+| TheraBuddy | Side drawer footer and Settings | `MoreAppsScreen` |
 
 ## API reference
 
 | API | Purpose |
 | --- | --- |
-| `MoreAppsScreen(hostPackageName, onBack, modifier, onOpenApp)` | Complete Material 3 destination with its own top app bar. |
+| `MoreAppsScreen(hostPackageName, onBack, modifier, onOpenApp)` | Complete Alpine v2-alpha destination with its own flat top app bar. |
 | `MoreAppsContent(hostPackageName, modifier, onOpenApp)` | Catalogue content for a host-owned scaffold. |
+| `MoreAppsSettingsRow(onClick, modifier)` | Optional Settings row that opens the destination. |
+| `MoreAppsFooterAction(onClick, modifier)` | Optional side drawer footer action that opens the destination. |
 | `moreAppsFor(hostPackageName)` | Returns published entries, excluding the host app and its build variants. |
 | `openGooglePlayListing(context, app)` | Sends a user-initiated `ACTION_VIEW` intent to the Play Store, then an HTTPS fallback. |
 | `DolomiteApp` | The allowlisted package IDs, localized resources, icons, and publication flags. |
@@ -149,21 +152,21 @@ On Windows:
 .\gradlew.bat testDebugUnitTest assembleDebug
 ```
 
-The unit tests cover host exclusion and debug application IDs. The Compose file includes preview-safe examples for a full screen and content-only layout. Host apps should also preview their own navigation placement under their own themes.
+The unit tests cover host exclusion and debug application IDs. Screenshot tests render the Alpine v2-alpha screen in dark and light themes. The Compose file includes preview-safe examples for a full screen, content-only layout, Settings row, and drawer footer action. Host apps should also preview their own navigation placement under their own themes.
 
 ## Repository layout
 
 ```text
 src/main/java/com/dolomitebyte/moreapps/
   MoreAppsCatalog.kt       Allowlist and host filtering
-  MoreAppsScreen.kt        Material 3 UI and previews
+  MoreAppsScreen.kt        Alpine v2-alpha UI and previews
   GooglePlayLinks.kt       Play Store intent and HTTPS fallback
 src/main/res/
   drawable-nodpi/          First-party app icons
   values/                  English strings
   values-de/               German strings
 src/test/                  Catalogue unit tests
-docs/images/               Emulator screenshots used above
+docs/images/               Dark and light Alpine preview screenshots
 ```
 
 ## Distribution and licensing

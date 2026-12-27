@@ -10,6 +10,17 @@ android {
     defaultConfig { minSdk = 26 }
 
     buildFeatures { compose = true }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.isReturnDefaultValues = true
+        unitTests.all {
+            val screenshotDir = System.getProperty("moreapps.screenshotDir")
+            if (!screenshotDir.isNullOrBlank()) {
+                it.systemProperty("moreapps.screenshotDir", screenshotDir)
+            }
+        }
+    }
 }
 
 dependencies {
@@ -19,5 +30,12 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("junit:junit:4.13.2")
+    testImplementation(platform("androidx.compose:compose-bom:2026.06.01"))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("androidx.compose.ui:ui-test-manifest")
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation("androidx.test.ext:junit:1.3.0")
+    testImplementation("androidx.activity:activity-compose:1.12.4")
 }
