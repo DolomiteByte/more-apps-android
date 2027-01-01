@@ -36,6 +36,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalView
@@ -124,9 +125,11 @@ fun MoreAppsContent(
     MoreAppsTheme {
     val context = LocalContext.current
     var snapshot by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(AppCatalog.snapshot(context)) }
+    var iconEpoch by androidx.compose.runtime.remember { mutableIntStateOf(0) }
     // Delegation needs the runtime getValue/setValue operators.
     androidx.compose.runtime.LaunchedEffect(Unit) {
         snapshot = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { AppCatalog.refresh(context) }
+        iconEpoch += 1
     }
     val apps = AppCatalog.visibleApps(snapshot, hostPackageName)
     LazyColumn(
@@ -148,6 +151,7 @@ fun MoreAppsContent(
             itemsIndexed(apps, key = { _, app -> app.packageName }) { index, app ->
                 MoreAppRow(
                     app = app,
+                    iconEpoch = iconEpoch,
                     onClick = {
                         if (onOpenApp != null) onOpenApp(app)
                         else openCatalogApp(context, app.packageName, app.playUrl)
@@ -298,9 +302,9 @@ private fun MoreAppsHairline() {
 }
 
 @Composable
-private fun MoreAppRow(app: CatalogApp, onClick: () -> Unit) {
+private fun MoreAppRow(app: CatalogApp, iconEpoch: Int, onClick: () -> Unit) {
     val context = LocalContext.current
-    val icon = androidx.compose.runtime.remember(app.iconSha256) { AppCatalog.iconBitmap(context, app) }
+    val icon = androidx.compose.runtime.remember(app.iconSha256, iconEpoch) { AppCatalog.iconBitmap(context, app) }
     Row(
         modifier = Modifier
             .fillMaxWidth()

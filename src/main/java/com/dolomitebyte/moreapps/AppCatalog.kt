@@ -76,11 +76,12 @@ object AppCatalog {
         }
 
     fun snapshot(context: Context): AppCatalogSnapshot {
+        val fallback = parse(fallbackJson(context))
         val cached = cacheFile(context)
-        if (cached.isFile) {
-            runCatching { return parse(cached.readText()) }
-        }
-        return parse(fallbackJson(context))
+        if (!cached.isFile) return fallback
+        val parsed = runCatching { parse(cached.readText()) }.getOrNull() ?: return fallback
+        // A cache written before the bundled fallback must not hide the current icons.
+        return if (parsed.updatedAt >= fallback.updatedAt) parsed else fallback
     }
 
     fun refresh(context: Context): AppCatalogSnapshot {
@@ -94,22 +95,31 @@ object AppCatalog {
                     setRequestProperty("If-None-Match", it)
                 }
             }
-            connection.inputStream.use { input ->
-                if (connection.responseCode == HttpURLConnection.HTTP_NOT_MODIFIED) return current
-                if (connection.responseCode !in 200..299) return current
-                val body = input.bufferedReader().readText()
-                val parsed = parse(body)
-                cacheFile(context).writeText(body)
-                connection.getHeaderField("ETag")?.let { etagFile(context).writeText(it) }
-                parsed.apps.forEach { app -> runCatching { ensureIcon(context, app) } }
-                parsed
+            try {
+                when (val code = connection.responseCode) {
+                    HttpURLConnection.HTTP_NOT_MODIFIED -> {
+                        current.apps.forEach { app -> runCatching { ensureIcon(context, app) } }
+                        current
+                    }
+                    in 200..299 -> {
+                        val body = connection.inputStream.bufferedReader().use { it.readText() }
+                        val parsed = parse(body)
+                        cacheFile(context).writeText(body)
+                        connection.getHeaderField("ETag")?.let { etagFile(context).writeText(it) }
+                        parsed.apps.forEach { app -> runCatching { ensureIcon(context, app) } }
+                        parsed
+                    }
+                    else -> current
+                }
+            } finally {
+                connection.disconnect()
             }
         }.getOrDefault(current)
     }
 
     fun iconBitmap(context: Context, app: CatalogApp): Bitmap? {
         val cached = iconFile(context, app)
-        if (cached.isFile) {
+        if (cached.isFile && sha256(cached.readBytes()) == app.iconSha256) {
             BitmapFactory.decodeFile(cached.absolutePath)?.let { return it }
         }
         val asset = "app_catalog/icons/${app.id}-${app.iconSha256.take(12)}.png"
@@ -118,18 +128,27 @@ object AppCatalog {
         }.getOrNull()
     }
 
-    private fun ensureIcon(context: Context, app: CatalogApp) {
+    internal fun ensureIcon(context: Context, app: CatalogApp) {
         val target = iconFile(context, app)
         if (target.isFile && sha256(target.readBytes()) == app.iconSha256) return
         val connection = (URL(app.iconUrl).openConnection() as HttpURLConnection).apply {
             connectTimeout = 8_000
             readTimeout = 8_000
         }
-        val bytes = connection.inputStream.use { it.readBytes() }
-        if (sha256(bytes) != app.iconSha256) return
-        target.parentFile?.mkdirs()
-        target.writeBytes(bytes)
+        try {
+            if (connection.responseCode !in 200..299) return
+            val bytes = connection.inputStream.use { it.readBytes() }
+            if (sha256(bytes) != app.iconSha256) return
+            target.parentFile?.mkdirs()
+            target.writeBytes(bytes)
+        } finally {
+            connection.disconnect()
+        }
     }
+
+    internal fun cachedCatalogFile(context: Context): File = cacheFile(context)
+
+    internal fun cachedIconFile(context: Context, app: CatalogApp): File = iconFile(context, app)
 
     private fun fallbackJson(context: Context): String =
         context.assets.open(FALLBACK_ASSET).bufferedReader().use { it.readText() }
