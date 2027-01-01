@@ -34,7 +34,12 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -59,6 +64,7 @@ fun MoreAppsScreen(
     modifier: Modifier = Modifier,
     onOpenApp: ((DolomiteApp) -> Unit)? = null,
 ) {
+    MoreAppsTheme {
     Scaffold(
         modifier = modifier.testTag("more_apps_screen"),
         containerColor = MaterialTheme.colorScheme.background,
@@ -102,6 +108,7 @@ fun MoreAppsScreen(
             onOpenApp = onOpenApp,
         )
     }
+    }
 }
 
 /** Content-only variant for a host which already owns the toolbar and back navigation. */
@@ -111,6 +118,7 @@ fun MoreAppsContent(
     modifier: Modifier = Modifier,
     onOpenApp: ((DolomiteApp) -> Unit)? = null,
 ) {
+    MoreAppsTheme {
     val context = LocalContext.current
     val apps = moreAppsFor(hostPackageName)
     LazyColumn(
@@ -142,6 +150,54 @@ fun MoreAppsContent(
             item { MoreAppsHairline() }
         }
     }
+    }
+}
+
+@Composable
+private fun MoreAppsTheme(content: @Composable () -> Unit) {
+    val darkTheme = alpineDarkTheme()
+    val colors = alpineColors(darkTheme)
+    val scheme = if (darkTheme) {
+        darkColorScheme(
+            primary = colors.accent.primary,
+            onPrimary = colors.accent.onPrimary,
+            background = colors.canvas,
+            onBackground = colors.textPrimary,
+            surface = colors.canvas,
+            onSurface = colors.textPrimary,
+            onSurfaceVariant = colors.textSecondary,
+            outline = colors.borderStrong,
+            outlineVariant = colors.hairline,
+        )
+    } else {
+        lightColorScheme(
+            primary = colors.accent.primary,
+            onPrimary = colors.accent.onPrimary,
+            background = colors.canvas,
+            onBackground = colors.textPrimary,
+            surface = colors.canvas,
+            onSurface = colors.textPrimary,
+            onSurfaceVariant = colors.textSecondary,
+            outline = colors.borderStrong,
+            outlineVariant = colors.hairline,
+        )
+    }
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            var context = view.context
+            while (context is android.content.ContextWrapper && context !is android.app.Activity) {
+                context = context.baseContext
+            }
+            (context as? android.app.Activity)?.window?.let { window ->
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = !darkTheme
+                    isAppearanceLightNavigationBars = !darkTheme
+                }
+            }
+        }
+    }
+    MaterialTheme(colorScheme = scheme, content = content)
 }
 
 /**
