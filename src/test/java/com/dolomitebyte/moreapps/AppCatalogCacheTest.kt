@@ -18,9 +18,9 @@ class AppCatalogCacheTest {
     fun bundledFallbackContainsCurrentFilecoIcon() {
         val fallback = context.assets.open("app_catalog/catalog_fallback.json").bufferedReader().use { it.readText() }
         val fileco = AppCatalog.parse(fallback).apps.first { it.id == "fileco" }
-        assertEquals("803383983db264ebfea9a296931bf9f21ac67ccabe9735889004c84ce9e3a01b", fileco.iconSha256)
-        assertEquals("https://dolomitebyte.com/apps/icons/fileco-803383983db2.png", fileco.iconUrl)
-        val icon = context.assets.open("app_catalog/icons/fileco-803383983db2.png").use { it.readBytes() }
+        assertEquals("a676f88d5173f211749e5a2682cb514d7277644df13c7bb3c3dca0b1938e082f", fileco.iconSha256)
+        assertEquals("https://dolomitebyte.com/apps/icons/fileco-a676f88d5173.png", fileco.iconUrl)
+        val icon = context.assets.open("app_catalog/icons/fileco-a676f88d5173.png").use { it.readBytes() }
         assertEquals(fileco.iconSha256, sha256(icon))
     }
 
@@ -29,7 +29,7 @@ class AppCatalogCacheTest {
         AppCatalog.cachedCatalogFile(context).writeText(staleCatalog())
         val snapshot = AppCatalog.snapshot(context)
         val fileco = snapshot.apps.first { it.id == "fileco" }
-        assertEquals("803383983db264ebfea9a296931bf9f21ac67ccabe9735889004c84ce9e3a01b", fileco.iconSha256)
+        assertEquals("a676f88d5173f211749e5a2682cb514d7277644df13c7bb3c3dca0b1938e082f", fileco.iconSha256)
     }
 
     @Test
@@ -52,7 +52,7 @@ class AppCatalogCacheTest {
         val bitmap = AppCatalog.iconBitmap(context, fileco)
         assertNotNull(bitmap)
         assertTrue(bitmap!!.width > 0)
-        val asset = context.assets.open("app_catalog/icons/fileco-803383983db2.png").use { it.readBytes() }
+        val asset = context.assets.open("app_catalog/icons/fileco-a676f88d5173.png").use { it.readBytes() }
         assertEquals(fileco.iconSha256, sha256(asset))
     }
 
