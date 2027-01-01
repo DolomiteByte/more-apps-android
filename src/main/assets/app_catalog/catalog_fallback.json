@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-01T00:20:00Z",
+  "updatedAt": "2027-01-01T18:20:00Z",
   "apps": [
     {
       "id": "pubdash",
@@ -10,8 +10,8 @@
         "de": "Einnahmen und Werbeausgaben im Blick.",
         "en": "Track publisher earnings and ad spending."
       },
-      "iconUrl": "https://dolomitebyte.com/apps/icons/pubdash-a8634c15163a.png",
-      "iconSha256": "a8634c15163ae441ff910119c677674d016942f4a206e9ea18ebee07e687ea88",
+      "iconUrl": "https://dolomitebyte.com/apps/icons/pubdash-d3ba32d3bb72.png",
+      "iconSha256": "d3ba32d3bb720a6f735aacc9d66debecd7a7381a17b97353006cd842549fd68a",
       "playUrl": "https://play.google.com/store/apps/details?id=com.dolomitebyte.pubdash",
       "status": "live",
       "order": 1,
@@ -25,8 +25,8 @@
         "de": "Dateien privat auf deinem Gerät umwandeln.",
         "en": "Convert files privately on your device."
       },
-      "iconUrl": "https://dolomitebyte.com/apps/icons/fileco-803383983db2.png",
-      "iconSha256": "803383983db264ebfea9a296931bf9f21ac67ccabe9735889004c84ce9e3a01b",
+      "iconUrl": "https://dolomitebyte.com/apps/icons/fileco-a676f88d5173.png",
+      "iconSha256": "a676f88d5173f211749e5a2682cb514d7277644df13c7bb3c3dca0b1938e082f",
       "playUrl": "https://play.google.com/store/apps/details?id=com.dolomitebyte.fileco",
       "status": "live",
       "order": 2,
@@ -40,8 +40,8 @@
         "de": "Dokumente scannen und durchsuchbare PDFs erstellen.",
         "en": "Scan documents and create searchable PDFs."
       },
-      "iconUrl": "https://dolomitebyte.com/apps/icons/everscan-b52bb2ebdb46.png",
-      "iconSha256": "b52bb2ebdb46908a76c295058c3327dd276175403eb75ce87ab97d74375509ef",
+      "iconUrl": "https://dolomitebyte.com/apps/icons/everscan-c5cf6305765c.png",
+      "iconSha256": "c5cf6305765c2f5129f7807b0d079b38d021722b7543903197b0ca9493b2bed5",
       "playUrl": "https://play.google.com/store/apps/details?id=com.dolomitebyte.everscan",
       "status": "live",
       "order": 3,
@@ -55,8 +55,8 @@
         "de": "Therapie, Medikamente und Wohlbefinden dokumentieren.",
         "en": "Keep therapy, medication and wellbeing notes together."
       },
-      "iconUrl": "https://dolomitebyte.com/apps/icons/therabuddy-da78aaa1f17a.png",
-      "iconSha256": "da78aaa1f17a7b8bfeeab2b478fb07fbf22b4580ce5e33c16d20ff63e0a8c647",
+      "iconUrl": "https://dolomitebyte.com/apps/icons/therabuddy-07c839cbceae.png",
+      "iconSha256": "07c839cbceae6c21f20d34a97c6d811bd635960070a6c8d515185ff06f4eaf2e",
       "playUrl": "https://play.google.com/store/apps/details?id=com.dolomitebyte.therabuddy",
       "status": "live",
       "order": 4,
@@ -70,8 +70,8 @@
         "de": "Aufgaben und Gewohnheiten im Blick behalten.",
         "en": "Keep tasks and habits in view."
       },
-      "iconUrl": "https://dolomitebyte.com/apps/icons/tookaction-0f700157f04a.png",
-      "iconSha256": "0f700157f04ad7a6afbd3f7aae800edf2ec34b5fa7a8056b095e9d7044aa5e30",
+      "iconUrl": "https://dolomitebyte.com/apps/icons/tookaction-3d644a8062d0.png",
+      "iconSha256": "3d644a8062d0c4e1c7060e4b603501ecb0571ce9eb650bcff78c842c476876ee",
       "status": "alpha",
       "order": 5,
       "includedInPro": false
