@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2027-01-01T00:20:00Z",
+  "apps": [
+    {
+      "id": "pubdash",
+      "packageName": "com.dolomitebyte.pubdash",
+      "name": "Pubdash",
+      "summary": {
+        "de": "Einnahmen und Werbeausgaben im Blick.",
+        "en": "Track publisher earnings and ad spending."
+      },
+      "iconUrl": "https://dolomitebyte.com/apps/icons/pubdash-a8634c15163a.png",
+      "iconSha256": "a8634c15163ae441ff910119c677674d016942f4a206e9ea18ebee07e687ea88",
+      "playUrl": "https://play.google.com/store/apps/details?id=com.dolomitebyte.pubdash",
+      "status": "live",
+      "order": 1,
+      "includedInPro": true
+    },
+    {
+      "id": "fileco",
+      "packageName": "com.dolomitebyte.fileco",
+      "name": "Fileco",
+      "summary": {
+        "de": "Dateien privat auf deinem Gerät umwandeln.",
+        "en": "Convert files privately on your device."
+      },
+      "iconUrl": "https://dolomitebyte.com/apps/icons/fileco-803383983db2.png",
+      "iconSha256": "803383983db264ebfea9a296931bf9f21ac67ccabe9735889004c84ce9e3a01b",
+      "playUrl": "https://play.google.com/store/apps/details?id=com.dolomitebyte.fileco",
+      "status": "live",
+      "order": 2,
+      "includedInPro": true
+    },
+    {
+      "id": "everscan",
+      "packageName": "com.dolomitebyte.everscan",
+      "name": "Everscan",
+      "summary": {
+        "de": "Dokumente scannen und durchsuchbare PDFs erstellen.",
+        "en": "Scan documents and create searchable PDFs."
+      },
+      "iconUrl": "https://dolomitebyte.com/apps/icons/everscan-b52bb2ebdb46.png",
+      "iconSha256": "b52bb2ebdb46908a76c295058c3327dd276175403eb75ce87ab97d74375509ef",
+      "playUrl": "https://play.google.com/store/apps/details?id=com.dolomitebyte.everscan",
+      "status": "live",
+      "order": 3,
+      "includedInPro": true
+    },
+    {
+      "id": "therabuddy",
+      "packageName": "com.dolomitebyte.therabuddy",
+      "name": "TheraBuddy",
+      "summary": {
+        "de": "Therapie, Medikamente und Wohlbefinden dokumentieren.",
+        "en": "Keep therapy, medication and wellbeing notes together."
+      },
+      "iconUrl": "https://dolomitebyte.com/apps/icons/therabuddy-da78aaa1f17a.png",
+      "iconSha256": "da78aaa1f17a7b8bfeeab2b478fb07fbf22b4580ce5e33c16d20ff63e0a8c647",
+      "playUrl": "https://play.google.com/store/apps/details?id=com.dolomitebyte.therabuddy",
+      "status": "live",
+      "order": 4,
+      "includedInPro": true
+    },
+    {
+      "id": "tookaction",
+      "packageName": "com.dolomitebyte.tookaction",
+      "name": "TookAction",
+      "summary": {
+        "de": "Aufgaben und Gewohnheiten im Blick behalten.",
+        "en": "Keep tasks and habits in view."
+      },
+      "iconUrl": "https://dolomitebyte.com/apps/icons/tookaction-0f700157f04a.png",
+      "iconSha256": "0f700157f04ad7a6afbd3f7aae800edf2ec34b5fa7a8056b095e9d7044aa5e30",
+      "status": "alpha",
+      "order": 5,
+      "includedInPro": false
+    }
+  ]
+}
