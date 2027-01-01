@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-01T18:20:00Z",
+  "updatedAt": "2027-01-01T19:30:00Z",
   "apps": [
     {
       "id": "pubdash",
@@ -25,8 +25,8 @@
         "de": "Dateien privat auf deinem Gerät umwandeln.",
         "en": "Convert files privately on your device."
       },
-      "iconUrl": "https://dolomitebyte.com/apps/icons/fileco-a676f88d5173.png",
-      "iconSha256": "a676f88d5173f211749e5a2682cb514d7277644df13c7bb3c3dca0b1938e082f",
+      "iconUrl": "https://dolomitebyte.com/apps/icons/fileco-c98c18327fa4.png",
+      "iconSha256": "c98c18327fa4e4b7971cce92b11527b2440105db1cd2dd449c9225ac19283afa",
       "playUrl": "https://play.google.com/store/apps/details?id=com.dolomitebyte.fileco",
       "status": "live",
       "order": 2,
@@ -40,8 +40,8 @@
         "de": "Dokumente scannen und durchsuchbare PDFs erstellen.",
         "en": "Scan documents and create searchable PDFs."
       },
-      "iconUrl": "https://dolomitebyte.com/apps/icons/everscan-c5cf6305765c.png",
-      "iconSha256": "c5cf6305765c2f5129f7807b0d079b38d021722b7543903197b0ca9493b2bed5",
+      "iconUrl": "https://dolomitebyte.com/apps/icons/everscan-d0eab2dccf9f.png",
+      "iconSha256": "d0eab2dccf9fd303bf1b8353f9d284f1a7b891d2497dcba5d5b7723da5b919eb",
       "playUrl": "https://play.google.com/store/apps/details?id=com.dolomitebyte.everscan",
       "status": "live",
       "order": 3,
