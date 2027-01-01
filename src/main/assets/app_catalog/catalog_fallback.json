@@ -74,7 +74,7 @@
       "iconSha256": "3d644a8062d0c4e1c7060e4b603501ecb0571ce9eb650bcff78c842c476876ee",
       "status": "alpha",
       "order": 5,
-      "includedInPro": false
+      "includedInPro": true
     }
   ]
 }
