@@ -36,6 +36,7 @@ class MoreAppsScreenshotTest {
 
     private fun render(name: String, darkTheme: Boolean) {
         composeRule.setContent {
+            com.dolomitebyte.alpine.components.theme.AlpineTheme(darkTheme = darkTheme) {
             MoreAppsPreviewTheme(darkTheme = darkTheme) {
                 Column(
                     Modifier
@@ -48,6 +49,7 @@ class MoreAppsScreenshotTest {
                         onOpenApp = {},
                     )
                 }
+            }
             }
         }
         composeRule.waitForIdle()
