@@ -34,10 +34,18 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import com.dolomitebyte.alpine.components.theme.alpineColors
+import com.dolomitebyte.alpine.components.theme.alpineDarkTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -57,8 +65,9 @@ fun MoreAppsScreen(
     hostPackageName: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenApp: ((DolomiteApp) -> Unit)? = null,
+    onOpenApp: ((CatalogApp) -> Unit)? = null,
 ) {
+    MoreAppsTheme {
     Scaffold(
         modifier = modifier.testTag("more_apps_screen"),
         containerColor = MaterialTheme.colorScheme.background,
@@ -102,6 +111,7 @@ fun MoreAppsScreen(
             onOpenApp = onOpenApp,
         )
     }
+    }
 }
 
 /** Content-only variant for a host which already owns the toolbar and back navigation. */
@@ -109,10 +119,16 @@ fun MoreAppsScreen(
 fun MoreAppsContent(
     hostPackageName: String,
     modifier: Modifier = Modifier,
-    onOpenApp: ((DolomiteApp) -> Unit)? = null,
+    onOpenApp: ((CatalogApp) -> Unit)? = null,
 ) {
+    MoreAppsTheme {
     val context = LocalContext.current
-    val apps = moreAppsFor(hostPackageName)
+    var snapshot by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(AppCatalog.snapshot(context)) }
+    // Delegation needs the runtime getValue/setValue operators.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        snapshot = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { AppCatalog.refresh(context) }
+    }
+    val apps = AppCatalog.visibleApps(snapshot, hostPackageName)
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -134,7 +150,7 @@ fun MoreAppsContent(
                     app = app,
                     onClick = {
                         if (onOpenApp != null) onOpenApp(app)
-                        else openGooglePlayListing(context, app)
+                        else openCatalogApp(context, app.packageName, app.playUrl)
                     },
                 )
                 if (index != apps.lastIndex) MoreAppsHairline()
@@ -142,6 +158,54 @@ fun MoreAppsContent(
             item { MoreAppsHairline() }
         }
     }
+    }
+}
+
+@Composable
+private fun MoreAppsTheme(content: @Composable () -> Unit) {
+    val darkTheme = alpineDarkTheme()
+    val colors = alpineColors(darkTheme)
+    val scheme = if (darkTheme) {
+        darkColorScheme(
+            primary = colors.accent.primary,
+            onPrimary = colors.accent.onPrimary,
+            background = colors.canvas,
+            onBackground = colors.textPrimary,
+            surface = colors.canvas,
+            onSurface = colors.textPrimary,
+            onSurfaceVariant = colors.textSecondary,
+            outline = colors.borderStrong,
+            outlineVariant = colors.hairline,
+        )
+    } else {
+        lightColorScheme(
+            primary = colors.accent.primary,
+            onPrimary = colors.accent.onPrimary,
+            background = colors.canvas,
+            onBackground = colors.textPrimary,
+            surface = colors.canvas,
+            onSurface = colors.textPrimary,
+            onSurfaceVariant = colors.textSecondary,
+            outline = colors.borderStrong,
+            outlineVariant = colors.hairline,
+        )
+    }
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            var context = view.context
+            while (context is android.content.ContextWrapper && context !is android.app.Activity) {
+                context = context.baseContext
+            }
+            (context as? android.app.Activity)?.window?.let { window ->
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = !darkTheme
+                    isAppearanceLightNavigationBars = !darkTheme
+                }
+            }
+        }
+    }
+    MaterialTheme(colorScheme = scheme, content = content)
 }
 
 /**
@@ -234,30 +298,34 @@ private fun MoreAppsHairline() {
 }
 
 @Composable
-private fun MoreAppRow(app: DolomiteApp, onClick: () -> Unit) {
+private fun MoreAppRow(app: CatalogApp, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val icon = androidx.compose.runtime.remember(app.iconSha256) { AppCatalog.iconBitmap(context, app) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("more_apps_${app.name.lowercase()}")
+            .testTag("more_apps_${app.id}")
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Image(
-            painter = painterResource(app.iconRes),
-            contentDescription = null,
-            modifier = Modifier
-                .size(48.dp)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MoreAppsIconShape)
-                .clip(MoreAppsIconShape),
-        )
+        if (icon != null) {
+            Image(
+                bitmap = icon.asImageBitmap(),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(48.dp)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MoreAppsIconShape)
+                    .clip(MoreAppsIconShape),
+            )
+        }
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Text(
-                text = stringResource(app.nameRes),
+                text = app.name,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -265,17 +333,19 @@ private fun MoreAppRow(app: DolomiteApp, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = stringResource(app.summaryRes),
+                text = app.summary(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = stringResource(R.string.more_apps_open_store),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            if (app.publishedOnPlay) {
+                Text(
+                    text = stringResource(R.string.more_apps_open_store),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
         Icon(
             Icons.AutoMirrored.Rounded.OpenInNew,
